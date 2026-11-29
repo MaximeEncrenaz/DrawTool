@@ -6,10 +6,10 @@ resources:
 images:
   - name: ghcr.io/GHUSER/excalidash-backend
     newName: ghcr.io/GHUSER/excalidash-backend
-    newTag: IMAGE_TAG
+    newTag: "IMAGE_TAG"
   - name: ghcr.io/GHUSER/excalidash-frontend
     newName: ghcr.io/GHUSER/excalidash-frontend
-    newTag: IMAGE_TAG
+    newTag: "IMAGE_TAG"
 patches:
   - target: { kind: Ingress, name: excalidash }
     patch: |-
