@@ -4,7 +4,6 @@ metadata:
   name: migrate
 spec:
   backoffLimit: 0
-  activeDeadlineSeconds: 240
   template:
     spec:
       restartPolicy: Never
@@ -24,11 +23,18 @@ spec:
               cp -R prisma_template/migrations/sqlite/. prisma/migrations/
               sed -i '/datasource db {/,/}/ s/provider = env("[^"]*")/provider = "sqlite"/' prisma/schema.prisma
               sed -i '/datasource db {/,/}/ s/provider = "[^"]*"/provider = "sqlite"/' prisma/schema.prisma
-              # Le backend est à l'arrêt : un verrou présent ici est forcément périmé.
               rm -rf prisma/.migration-lock
-              # Prisma peut ne pas se terminer (kill EACCES) : on borne la durée
-              # et on juge le résultat sur la sortie, pas sur le code de retour.
-              timeout -s KILL 120 node node_modules/prisma/build/index.js migrate deploy > /tmp/migrate.log 2>&1 || true
+              # Prisma ne se termine pas toujours (kill EACCES) et aucun signal ne
+              # peut l'arrêter : on le surveille et on sort dès le message de succès.
+              # La fin du script arrête le conteneur et tout ce qu'il contient.
+              node node_modules/prisma/build/index.js migrate deploy > /tmp/migrate.log 2>&1 &
+              pid=$!
+              n=0
+              while [ $n -lt 120 ]; do
+                if grep -Eq "successfully applied|No pending migrations" /tmp/migrate.log; then break; fi
+                if [ ! -d /proc/$pid ]; then break; fi
+                n=$((n+1)); sleep 1
+              done
               cat /tmp/migrate.log
               grep -Eq "successfully applied|No pending migrations" /tmp/migrate.log
           env:

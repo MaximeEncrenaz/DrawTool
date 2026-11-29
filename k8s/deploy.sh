@@ -25,6 +25,10 @@ echo "-- logs de la migration"
 kubectl -n "$NS" logs job/migrate --tail=40 || true
 if [ -z "$ok" ]; then
   echo "!! Migration échouée ou trop longue : application non déployée."
+  kubectl -n "$NS" get pods -l job-name=migrate -o wide || true
+  kubectl -n "$NS" describe pod -l job-name=migrate 2>/dev/null | tail -25 || true
+  echo "-- remise en marche de la version précédente"
+  kubectl -n "$NS" scale deploy/backend --replicas=1 || true
   exit 1
 fi
 
