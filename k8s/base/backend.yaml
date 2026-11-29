@@ -28,6 +28,11 @@ spec:
             - { name: TRUST_PROXY, value: "false" }
             - { name: FRONTEND_URL, value: "https://CHANGE.ME" }
             - { name: RUN_MIGRATIONS, value: "false" }
+            # Jeton de l'endpoint interne /internal/accounts lu par server-control
+            # (secret créé par le déploiement de server-control).
+            - name: INTERNAL_ACCOUNTS_TOKEN
+              valueFrom:
+                secretKeyRef: { name: server-control-accounts-token, key: token, optional: true }
           volumeMounts:
             - { name: data, mountPath: /app/prisma }
           startupProbe:

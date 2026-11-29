@@ -54,6 +54,11 @@ http {
 
         # API and WebSocket proxy to backend
         # BACKEND_URL is substituted at container startup (default: backend:8000)
+        # Routes internes au cluster (server-control) : jamais exposées publiquement.
+        location ^~ /api/internal/ {
+            return 404;
+        }
+
         location /api/ {
             proxy_pass http://excalidash_backend/;
             proxy_http_version 1.1;
