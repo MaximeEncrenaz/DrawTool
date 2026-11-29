@@ -18,5 +18,5 @@ patches:
   - target: { kind: Deployment, name: backend }
     patch: |-
       - op: replace
-        path: /spec/template/spec/containers/0/env/7/value
+        path: /spec/template/spec/containers/0/env/6/value
         value: https://draw.madmachinemax.cloud
