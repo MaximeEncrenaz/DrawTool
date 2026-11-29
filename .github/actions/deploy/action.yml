@@ -25,6 +25,6 @@ runs:
         printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
         SSH="ssh -i ~/.ssh/id_deploy -o StrictHostKeyChecking=yes dev@$HOST"
         sed -i "s/IMAGE_TAG/$TAG/g; s/GHUSER/$OWNER/g" k8s/overlays/$OVERLAY/kustomization.yaml
-        sed -i "s/GHUSER/$OWNER/g" k8s/base/*.yaml
+        sed -i "s/IMAGE_TAG/$TAG/g; s/GHUSER/$OWNER/g" k8s/base/*.yaml k8s/migrate/*.yaml
         tar czf - k8s | $SSH "rm -rf /tmp/k8s-$OVERLAY && mkdir /tmp/k8s-$OVERLAY && tar xzf - -C /tmp/k8s-$OVERLAY"
-        $SSH "kubectl apply -k /tmp/k8s-$OVERLAY/k8s/overlays/$OVERLAY && kubectl -n $NS rollout status deploy/backend --timeout=180s && kubectl -n $NS rollout status deploy/frontend --timeout=180s"
+        $SSH "bash /tmp/k8s-$OVERLAY/k8s/deploy.sh $OVERLAY $NS"

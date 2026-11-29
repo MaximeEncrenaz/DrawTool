@@ -1,0 +1,43 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: migrate
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 240
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        fsGroup: 1001
+      containers:
+        - name: migrate
+          image: ghcr.io/GHUSER/excalidash-backend:IMAGE_TAG
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -eu
+              cd /app
+              mkdir -p prisma/migrations
+              cp prisma_template/schema.prisma prisma/schema.prisma
+              rm -rf prisma/migrations/*
+              cp -R prisma_template/migrations/sqlite/. prisma/migrations/
+              sed -i '/datasource db {/,/}/ s/provider = env("[^"]*")/provider = "sqlite"/' prisma/schema.prisma
+              sed -i '/datasource db {/,/}/ s/provider = "[^"]*"/provider = "sqlite"/' prisma/schema.prisma
+              # Le backend est à l'arrêt : un verrou présent ici est forcément périmé.
+              rm -rf prisma/.migration-lock
+              # Prisma peut ne pas se terminer (kill EACCES) : on borne la durée
+              # et on juge le résultat sur la sortie, pas sur le code de retour.
+              timeout -s KILL 120 node node_modules/prisma/build/index.js migrate deploy > /tmp/migrate.log 2>&1 || true
+              cat /tmp/migrate.log
+              grep -Eq "successfully applied|No pending migrations" /tmp/migrate.log
+          env:
+            - { name: DATABASE_PROVIDER, value: sqlite }
+            - { name: DATABASE_URL, value: "file:/app/prisma/dev.db" }
+            - { name: NODE_ENV, value: production }
+          volumeMounts:
+            - { name: data, mountPath: /app/prisma }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: backend-data
