@@ -89,7 +89,11 @@ export const getHttpsRedirectUrl = (
   if (!policy.shouldEnforceHttps) return null;
 
   const requestPath = (req.originalUrl || req.url || "/").split("?", 1)[0];
-  if (requestPath === "/health") return null;
+  // /health (sondes) et /internal/ (appels directs dans le cluster, ex.
+  // server-control) arrivent en HTTP sans passer par le proxy TLS.
+  if (requestPath === "/health" || requestPath.startsWith("/internal/")) {
+    return null;
+  }
 
   if (req.secure || getForwardedProto(req) === "https") return null;
 
