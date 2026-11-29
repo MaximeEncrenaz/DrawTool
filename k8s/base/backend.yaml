@@ -39,14 +39,17 @@ spec:
             - { name: FRONTEND_URL, value: "https://CHANGE.ME" }
           volumeMounts:
             - { name: data, mountPath: /app/prisma }
+          startupProbe:
+            httpGet: { path: /health, port: 8000 }
+            periodSeconds: 5
+            failureThreshold: 72
           readinessProbe:
             httpGet: { path: /health, port: 8000 }
-            initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
             httpGet: { path: /health, port: 8000 }
-            initialDelaySeconds: 30
             periodSeconds: 30
+            failureThreshold: 3
           resources:
             requests: { cpu: 50m, memory: 128Mi }
             limits: { memory: 512Mi }
