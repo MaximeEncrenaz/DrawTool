@@ -37,6 +37,7 @@ spec:
             - { name: AUTH_MODE, value: local }
             - { name: TRUST_PROXY, value: "false" }
             - { name: FRONTEND_URL, value: "https://CHANGE.ME" }
+            - { name: RUN_MIGRATIONS, value: "false" }
           volumeMounts:
             - { name: data, mountPath: /app/prisma }
           startupProbe:
