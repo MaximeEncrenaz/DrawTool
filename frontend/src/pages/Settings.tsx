@@ -180,8 +180,8 @@ export const Settings: React.FC = () => {
       }>("/auth/auth-enabled", { enabled });
       if (response.data.authEnabled) {
         window.location.href = response.data.bootstrapRequired
-          ? "/register"
-          : "/login";
+          ? api.withBasePath("/register")
+          : api.withBasePath("/login");
         return;
       }
       window.location.reload();

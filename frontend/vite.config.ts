@@ -25,6 +25,8 @@ export default defineConfig(({ command }) => {
   };
 
   return {
+    // Optional sub-path deployment, e.g. VITE_BASE_PATH=/dev/excalidash/
+    base: process.env.VITE_BASE_PATH?.trim() || "/",
     plugins: [react()],
     define: {
       ...processEnvDefines,

@@ -16,6 +16,9 @@ COPY VERSION ../VERSION
 # Build arguments
 ARG VITE_APP_BUILD_LABEL
 ENV VITE_APP_BUILD_LABEL=$VITE_APP_BUILD_LABEL
+# Optional sub-path (default "/"), e.g. /dev/excalidash/
+ARG VITE_BASE_PATH
+ENV VITE_BASE_PATH=$VITE_BASE_PATH
 
 # Build the application
 RUN npm run build

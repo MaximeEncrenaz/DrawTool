@@ -70,12 +70,12 @@ export const AuthSetupChoice: React.FC = () => {
 
       if (response.authEnabled) {
         window.location.href = response.bootstrapRequired
-          ? "/register"
-          : "/login";
+          ? api.withBasePath("/register")
+          : api.withBasePath("/login");
         return;
       }
 
-      window.location.href = "/";
+      window.location.href = api.withBasePath("/");
     } catch (err: unknown) {
       let message = "Failed to apply authentication choice";
       if (api.isAxiosError(err)) {

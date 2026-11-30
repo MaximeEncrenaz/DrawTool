@@ -1,4 +1,4 @@
-export { api as default, api, API_URL, axios, isAxiosError } from "./client";
+export { api as default, api, API_URL, axios, isAxiosError, withBasePath } from "./client";
 export * from "./system";
 export * from "./drawings";
 export * from "./collections";

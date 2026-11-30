@@ -2,7 +2,7 @@ import {
   cachePasswordPolicy,
   type PasswordPolicyResponse,
 } from "../utils/passwordPolicy";
-import { API_URL, api, axios } from "./client";
+import { API_URL, api, axios, withBasePath } from "./client";
 import type { DrawingSortField, SortDirection } from "./drawings";
 import { getAuthSessionGeneration } from "../utils/authSession";
 import { isOidcAutoLoginSuppressed } from "../utils/oidcLogout";
@@ -132,7 +132,7 @@ export const startOidcSignIn = (returnTo?: string): void => {
       ? returnTo
       : fallbackPath;
   const safeReturnTo = requestedPath.startsWith("/") ? requestedPath : "/";
-  window.location.href = `/api/auth/oidc/start?returnTo=${encodeURIComponent(safeReturnTo)}`;
+  window.location.href = `${API_URL}/auth/oidc/start?returnTo=${encodeURIComponent(safeReturnTo)}`;
 };
 
 export const authMe = async (): Promise<{ user: AuthUser }> => {
@@ -312,7 +312,8 @@ const redirectToLogin = async () => {
 
   const authEnabled = await getAuthEnabledStatus();
   if (authEnabled === false) return;
-  if (window.location.pathname !== "/login") window.location.href = "/login";
+  if (window.location.pathname !== withBasePath("/login"))
+    window.location.href = withBasePath("/login");
 };
 
 export const refreshAccessToken = async (): Promise<void> => {
@@ -390,8 +391,8 @@ api.interceptors.response.use(
         "/auth/login",
         "/auth/register",
       ].some((route) => url.startsWith(route));
-      if (!isAuthRoute && window.location.pathname !== "/login") {
-        window.location.href = "/login?mustReset=1";
+      if (!isAuthRoute && window.location.pathname !== withBasePath("/login")) {
+        window.location.href = withBasePath("/login?mustReset=1");
       }
       return Promise.reject(error);
     }

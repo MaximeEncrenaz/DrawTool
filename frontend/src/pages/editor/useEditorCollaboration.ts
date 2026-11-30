@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
 import { io, type Socket } from "socket.io-client";
+import { withBasePath } from "../../api/client";
 import throttle from "lodash/throttle";
 import {
   CaptureUpdateAction,
@@ -142,7 +143,7 @@ export const useEditorCollaboration = ({
     const fileReceipts = new Map<string, object>();
     const cursorUpdates = cursorBuffer.current;
     const socket = io(getSocketUrl(), {
-      path: "/socket.io",
+      path: withBasePath("/socket.io"),
       transports: ["websocket", "polling"],
       withCredentials: true,
     });

@@ -1,4 +1,5 @@
 import { blobToDataUrl } from "./dataUrls";
+import { withBasePath } from "../api/client";
 
 type ScheduleFileFetch = (
   fetchFile: () => Promise<string | null>,
@@ -56,9 +57,11 @@ const fetchAsDataUrl = async (
   try {
     const options: RequestInit = { credentials: "same-origin" };
     if (signal) options.signal = signal;
-    let response = await fetch(url, options);
+    // Stored refs stay root-relative ("/api/files/…"): resolve them against
+    // the base path at fetch time.
+    let response = await fetch(withBasePath(url), options);
     if (response.status === 404 && fallbackUrl) {
-      response = await fetch(fallbackUrl, options);
+      response = await fetch(withBasePath(fallbackUrl), options);
     }
     if (!response.ok) return null;
     const blob = await response.blob();
