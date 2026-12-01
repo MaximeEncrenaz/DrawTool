@@ -6,7 +6,7 @@ PROJECT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 MIGRATIONS_DIR="${PROJECT_DIR}/backend/prisma/migrations"
 PRISMA_HELPER="${PROJECT_DIR}/backend/scripts/provider-prisma.cjs"
 
-echo "=== ExcaliDash Migration Generator ==="
+echo "=== DrawTool Migration Generator ==="
 echo ""
 echo "Select database provider:"
 echo "1) SQLite"
@@ -39,7 +39,7 @@ if [ -z "${DATABASE_URL:-}" ]; then
     echo "DATABASE_URL is not set. Please enter your database URL:"
     echo "Examples:"
     echo "  SQLite:      file:./dev.db"
-    echo "  PostgreSQL:  postgresql://user:password@localhost:5432/excalidash"
+    echo "  PostgreSQL:  postgresql://user:password@localhost:5432/drawtool"
     read -r -p "DATABASE_URL: " DATABASE_URL
     export DATABASE_URL
 fi

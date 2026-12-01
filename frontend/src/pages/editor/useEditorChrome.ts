@@ -17,9 +17,9 @@ export const useEditorChrome = ({
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
 
   useEffect(() => {
-    document.title = `${drawingName} - ExcaliDash`;
+    document.title = `${drawingName} - DrawTool`;
     return () => {
-      document.title = "ExcaliDash";
+      document.title = "DrawTool";
     };
   }, [drawingName]);
 

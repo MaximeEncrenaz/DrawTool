@@ -24,9 +24,6 @@ backend/prisma/.jwt_secret
 backend/prisma/.csrf_secret
 backend/prisma/.migration-lock/
 
-# Local OIDC/Keycloak dev files
-docker-compose.oidc.local.yml
-ops/keycloak/realm-excalidash-local.json
 
 # Uploads
 backend/uploads/
@@ -74,12 +71,6 @@ e2e/.playwright/
 
 # Docker volumes (if any temporary ones are created)
 docker-volumes/
-
-# VitePress
-docs/.vitepress/cache/
-docs/.vitepress/dist/
-artifacts/docs-review/
-artifacts/marketing/
 
 # Logs
 *.log

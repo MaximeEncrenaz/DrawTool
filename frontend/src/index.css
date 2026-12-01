@@ -44,7 +44,7 @@
 }
 
 @layer components {
-  /* Core ExcaliDash surfaces. Keep these primitives shared so feature areas
+  /* Core DrawTool surfaces. Keep these primitives shared so feature areas
      (including editor overlays) feel like the same product. */
   .ui-card {
     @apply rounded-2xl border-2 border-slate-800 bg-white shadow-[3px_3px_0px_0px_rgba(30,41,59,0.9)] dark:border-neutral-700 dark:bg-neutral-900 dark:shadow-[3px_3px_0px_0px_rgba(255,255,255,0.18)];

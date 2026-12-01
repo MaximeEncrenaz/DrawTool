@@ -374,7 +374,7 @@ const remapElementLink = (
   if (url.origin !== source.origin) return link;
   // Standard exports record the origin only. With a full source URL, also
   // require the source drawing's path. Origin-only exports carry links to
-  // ExcaliDash drawing routes or to the standalone Excalidraw root.
+  // DrawTool drawing routes or to the standalone Excalidraw root.
   if (!(
     link.startsWith("?") ||
     (source.pathname !== "/"

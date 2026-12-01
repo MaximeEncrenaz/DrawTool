@@ -1,7 +1,7 @@
 import axios from "axios";
 
 // Optional sub-path deployment (Vite `base`, set at build time with
-// VITE_BASE_PATH, e.g. "/dev/excalidash/"). BASE_URL is "/" by default, which
+// VITE_BASE_PATH, e.g. "/dev/drawtool/"). BASE_URL is "/" by default, which
 // leaves every URL unchanged.
 const BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, "");
 

@@ -22,7 +22,7 @@ export const oidcEnv: readonly EnvVarSpec[] = [
     kind: "string",
     requiredWhenOidcEnabled: true,
     doc: "OIDC redirect URI; must be HTTPS in production.",
-    example: "https://excalidash.example.com/auth/oidc/callback",
+    example: "https://drawtool.example.com/auth/oidc/callback",
   },
   {
     name: "OIDC_DISCOVERY_URL",

@@ -1,40 +1,54 @@
-# ExcaliDash
+# DrawTool
 
-ExcaliDash is an open-source (LGPL-3.0) self-hosted Excalidraw workspace and Excalidraw+ alternative. It wraps the Excalidraw editor with persistent server-side storage, collections, built-in real-time collaboration, version history, and OIDC SSO in one Docker Compose stack, without running `excalidraw-room` or maintaining a custom frontend build.
+DrawTool is a self-hosted Excalidraw workspace: persistent server-side storage, collections,
+built-in real-time collaboration, version history, local accounts and optional OIDC SSO.
 
-The official `excalidraw/excalidraw` Docker image is a static frontend: scenes live only in browser localStorage, there are no accounts or folders, and live collaboration points to public servers unless you build and wire up a separate `excalidraw-room` backend.
+It is deployed on a k3s cluster (production: <https://draw.madmachinemax.cloud>).
 
-[![ExcaliDash self-hosted Excalidraw workspace](docs/public/images/workspace.png)](https://excalidash.xyz)
+## Layout
 
-## Quick start
+- `backend/`: Express + Socket.IO API, Prisma (SQLite or PostgreSQL), file storage
+- `frontend/`: React + Vite app wrapping the Excalidraw editor, served by nginx
+- `e2e/`: Playwright end-to-end tests
+- `k8s/`: Kustomize manifests (`base`, `overlays/{integration,prod}`)
+- `scripts/`: repository checks (version, env boundary) and migration helpers
+
+## Development
+
+Requires Node.js 24 (see `.nvmrc`).
 
 ```sh
-git clone https://github.com/ZimengXiong/ExcaliDash.git
-cd ExcaliDash
-docker compose -f docker-compose.prod.yml up -d
+npm run install:all
+npm --prefix backend run dev    # API on :8000 (applies migrations first)
+npm --prefix frontend run dev   # http://localhost:6767
 ```
 
-Open <http://localhost:6767> and create your administrator account.
+Checks and tests:
 
-All you need is Docker with Docker Compose v2. Multi-arch images for `linux/amd64` and `linux/arm64` are published on Docker Hub as `zimengxiong/excalidash-frontend` and `zimengxiong/excalidash-backend`, tagged `latest` and by release (current: `0.7.0`, matching [`VERSION`](VERSION)). Host port `6767` maps to the frontend container on `8080`, while the backend stays internal on port `8000`. Drawings save to SQLite in the `backend-data` volume by default (or PostgreSQL), pasted images stay in the database or offload to any S3-compatible bucket, and live collaboration room state lives in one Node.js process so the backend runs as a single replica (`replicas: 1`).
+```sh
+npm run check                   # prettier, eslint, version and env checks
+npm --prefix backend test       # backend integration tests (vitest)
+npm --prefix frontend run test:unit
+npm test                        # backend + e2e suites
+```
 
-## Excalidraw vs ExcaliDash
+Backend configuration is documented in `backend/.env.example`, generated from
+`backend/src/config/registry/*` with `npm --prefix backend run gen:env`.
 
-| Capability              | Official `excalidraw/excalidraw` | Official + `excalidraw-room`       | Excalidraw+       | ExcaliDash                          |
-| ----------------------- | -------------------------------- | ---------------------------------- | ----------------- | ----------------------------------- |
-| Hosting                 | Self-hosted static frontend      | Self-hosted, custom frontend build | Hosted SaaS only  | Self-hosted Docker Compose          |
-| Saved drawings          | Browser `localStorage`           | Browser `localStorage`             | Cloud workspace   | SQLite or PostgreSQL, optional S3   |
-| Real-time collaboration | Public Excalidraw servers        | Your `excalidraw-room` server      | Yes               | Built-in Socket.IO on `/socket.io/` |
-| Accounts, folders, SSO  | No                               | No                                 | Yes               | Local accounts, collections, OIDC   |
-| Version history         | No                               | No                                 | Yes               | Automatic snapshots with restore    |
-| License and cost        | MIT, free                        | MIT, free                          | Paid subscription | LGPL-3.0, free                      |
+The frontend can be served under a sub-path with `VITE_BASE_PATH` (e.g. `/dev/drawtool/`).
 
-## Documentation
+## Deployment
 
-Full documentation lives at [excalidash.xyz](https://excalidash.xyz) ([all guides](https://excalidash.xyz/guides)). Start with [how to self-host Excalidraw in Docker](https://excalidash.xyz/guides/self-host-excalidraw) (covering the official image, `excalidraw-room`, and ExcaliDash) or [production Docker Compose setup](https://excalidash.xyz/deploy/docker) if you want pinned tags, scheduled SQLite backups, and upgrades, or jump straight to [Coolify, Portainer, and Dokploy](https://excalidash.xyz/deploy/coolify-portainer) or [Kubernetes, Proxmox, and Unraid](https://excalidash.xyz/deploy/kubernetes-proxmox-unraid).
+Pushing to `main` runs `.github/workflows/ci-cd.yml`:
+`test` → `build` (images `ghcr.io/<owner>/drawtool-backend` and `drawtool-frontend`, tagged with
+the commit SHA) → `deploy-integration` → `deploy-prod`, through `k8s/deploy.sh` over SSH.
 
-For production infrastructure, see the guides for [reverse proxies, HTTPS, and WebSockets](https://excalidash.xyz/guides/excalidraw-reverse-proxy) (Caddy, Nginx, Nginx Proxy Manager, Traefik, Cloudflare Tunnel), [native OIDC SSO](https://excalidash.xyz/guides/excalidraw-oidc-sso) (Authentik, Keycloak, Pocket ID, Authelia, Entra ID), [PostgreSQL and S3/R2/MinIO storage](https://excalidash.xyz/guides/excalidraw-postgresql-s3), [storage, version history, and backups](https://excalidash.xyz/guide/storage-backups), and the [environment variables reference](https://excalidash.xyz/reference/environment).
+There is no default account: on first start the backend logs a one-time setup code
+(`kubectl -n prod logs deploy/backend | grep "BOOTSTRAP SETUP"`).
 
-If you are still evaluating options or debugging the official image, read [how ExcaliDash works](https://excalidash.xyz/guides/how-excalidash-works), [why the official Excalidraw Docker image does not save drawings](https://excalidash.xyz/guides/excalidraw-docker-not-saving), [running `excalidraw-room` without rebuilding the frontend](https://excalidash.xyz/guides/excalidraw-collaboration-server), [ExcaliDash as a self-hosted Excalidraw+ alternative](https://excalidash.xyz/guides/excalidraw-plus-alternative), or [self-hosted Excalidraw projects compared](https://excalidash.xyz/guides/self-hosted-excalidraw-projects).
+## Origin and license
 
-ExcaliDash is an independent open-source project built around Excalidraw and is not affiliated with Excalidraw. Licensed under the GNU Lesser General Public License v3.0.
+DrawTool is a fork of [ExcaliDash](https://github.com/ZimengXiong/ExcaliDash) by Zimeng Xiong
+(remote `upstream`), renamed and trimmed down for this deployment. It is not affiliated with Excalidraw.
+
+Licensed under the GNU Lesser General Public License v3.0 (see [`LICENSE`](LICENSE)).

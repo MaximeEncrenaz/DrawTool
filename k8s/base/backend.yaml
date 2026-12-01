@@ -14,9 +14,11 @@ spec:
     spec:
       securityContext:
         fsGroup: 1001
+      imagePullSecrets:
+        - name: ghcr-pull
       containers:
         - name: backend
-          image: ghcr.io/GHUSER/excalidash-backend:latest
+          image: ghcr.io/GHUSER/drawtool-backend:latest
           ports:
             - containerPort: 8000
           env:
@@ -28,6 +30,7 @@ spec:
             - { name: TRUST_PROXY, value: "false" }
             - { name: FRONTEND_URL, value: "https://CHANGE.ME" }
             - { name: RUN_MIGRATIONS, value: "false" }
+            - { name: UPDATE_CHECK_OUTBOUND, value: "false" }
             # Jeton de l'endpoint interne /internal/accounts lu par server-control
             # (secret créé par le déploiement de server-control).
             - name: INTERNAL_ACCOUNTS_TOKEN

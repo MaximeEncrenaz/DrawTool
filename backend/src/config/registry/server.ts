@@ -34,7 +34,7 @@ export const serverEnv: readonly EnvVarSpec[] = [
     group: "Server",
     kind: "csv",
     doc: "Comma-separated CORS allowlist of frontend origins; also drives HTTPS detection.",
-    example: "https://excalidash.example.com",
+    example: "https://drawtool.example.com",
   },
   {
     name: "TRUST_PROXY",

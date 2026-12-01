@@ -35,7 +35,7 @@ export const Register: React.FC = () => {
   const passwordPolicy = getPasswordPolicy();
 
   const bootstrapLogsCommand =
-    'docker compose -f docker-compose.prod.yml logs backend --tail=200 | grep "BOOTSTRAP SETUP"';
+    'kubectl -n prod logs deploy/backend --tail=200 | grep "BOOTSTRAP SETUP"';
 
   const copyBootstrapCommand = async () => {
     try {

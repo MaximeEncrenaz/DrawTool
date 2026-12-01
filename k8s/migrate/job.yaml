@@ -9,9 +9,11 @@ spec:
       restartPolicy: Never
       securityContext:
         fsGroup: 1001
+      imagePullSecrets:
+        - name: ghcr-pull
       containers:
         - name: migrate
-          image: ghcr.io/GHUSER/excalidash-backend:IMAGE_TAG
+          image: ghcr.io/GHUSER/drawtool-backend:IMAGE_TAG
           command: ["sh", "-c"]
           args:
             - |

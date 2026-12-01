@@ -34,6 +34,9 @@ fi
 
 echo "== 4/4 application"
 kubectl apply -k "$DIR/overlays/$OVERLAY"
+# Ancien nom de l'Ingress (avant le renommage ExcaliDash -> DrawTool).
+kubectl -n "$NS" delete ingress excalidash --ignore-not-found
+kubectl -n "$NS" delete secret excalidash-tls --ignore-not-found
 kubectl -n "$NS" scale deploy/backend --replicas=1
 kubectl -n "$NS" rollout status deploy/backend --timeout=180s
 kubectl -n "$NS" rollout status deploy/frontend --timeout=180s

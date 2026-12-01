@@ -308,9 +308,9 @@ export const registerExcalidashExportRoute = (
         });
       }
 
-      const readme = `ExcaliDash Backup (.excalidash)
+      const readme = `DrawTool Backup (.excalidash)
 
-This file is a zip archive containing a versioned ExcaliDash manifest and your drawings,
+This file is a zip archive containing a versioned DrawTool manifest and your drawings,
 organized into folders by collection.
 
 Files:
@@ -325,7 +325,7 @@ Drawings: ${drawings.length}
 History snapshots: ${drawings.reduce((count, drawing) => count + drawing.snapshots.length, 0)}
 Missing images: ${missingImages.size}
 ${missingImages.size ? "WARNING: Some image bytes were already missing from storage. Their original references are preserved, but this backup cannot recover those images. See missingImages in the manifest.\n" : ""}
-History is included in each drawing's excalidash.history field. Restore with a version of ExcaliDash that supports backup history; older importers ignore it.
+History is included in each drawing's excalidash.history field. Restore with a version of DrawTool that supports backup history; older importers ignore it.
 `;
       archive.append(readme, { name: "README.txt" });
       await archive.finalize();

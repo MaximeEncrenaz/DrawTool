@@ -4,14 +4,14 @@ namespace: prod
 resources:
   - ../../base
 images:
-  - name: ghcr.io/GHUSER/excalidash-backend
-    newName: ghcr.io/GHUSER/excalidash-backend
+  - name: ghcr.io/GHUSER/drawtool-backend
+    newName: ghcr.io/GHUSER/drawtool-backend
     newTag: "IMAGE_TAG"
-  - name: ghcr.io/GHUSER/excalidash-frontend
-    newName: ghcr.io/GHUSER/excalidash-frontend
+  - name: ghcr.io/GHUSER/drawtool-frontend
+    newName: ghcr.io/GHUSER/drawtool-frontend
     newTag: "IMAGE_TAG"
 patches:
-  - target: { kind: Ingress, name: excalidash }
+  - target: { kind: Ingress, name: drawtool }
     patch: |-
       - { op: replace, path: /spec/tls/0/hosts/0, value: draw.madmachinemax.cloud }
       - { op: replace, path: /spec/rules/0/host, value: draw.madmachinemax.cloud }
