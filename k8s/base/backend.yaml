@@ -14,8 +14,6 @@ spec:
     spec:
       securityContext:
         fsGroup: 1001
-      imagePullSecrets:
-        - name: ghcr-pull
       containers:
         - name: backend
           image: ghcr.io/GHUSER/drawtool-backend:latest
